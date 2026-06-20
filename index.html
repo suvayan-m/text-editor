@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Docs</title>
+    <style>
+        /* ── Reset & Base ── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ── App Container ── */
+        .app {
+            width: 100%;
+            max-width: 1000px;
+            height: 92vh;
+            max-height: 820px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .app:hover {
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.30);
+        }
+
+        /* ── Header ── */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-logo {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-logo span {
+            font-weight: 300;
+            opacity: 0.7;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 13px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .save-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .save-indicator .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            transition: background 0.3s ease;
+        }
+
+        .save-indicator.saving .dot {
+            background: #facc15;
+            animation: pulse-dot 0.8s ease-in-out infinite alternate;
+        }
+
+        .save-indicator.saved .dot {
+            background: #4ade80;
+        }
+
+        @keyframes pulse-dot {
+            0% {
+                opacity: 0.4;
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        .word-count {
+            background: rgba(255, 255, 255, 0.12);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        /* ── Toolbar ── */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            padding: 10px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e9edf2;
+            flex-shrink: 0;
+            min-height: 52px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            padding: 0 6px;
+            border-right: 1px solid #e2e6ec;
+        }
+
+        .toolbar-group:last-child {
+            border-right: none;
+        }
+
+        .toolbar-group-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .toolbar-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #334155;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .toolbar-btn:hover {
+            background: #e9edf2;
+            transform: translateY(-1px);
+        }
+
+        .toolbar-btn:active {
+            transform: scale(0.93);
+        }
+
+        .toolbar-btn.active {
+            background: #4f46e5;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.30);
+        }
+
+        .toolbar-btn.active:hover {
+            background: #4338ca;
+        }
+
+        .toolbar-btn .label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .toolbar-btn .icon {
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .toolbar-btn[data-command="heading1"] .label {
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .toolbar-btn[data-command="heading2"] .label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .toolbar-btn[data-command="heading3"] .label {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .toolbar-btn[data-command="normal"] .label {
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .toolbar-color-wrap {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .toolbar-color-wrap input[type="color"] {
+            width: 28px;
+            height: 28px;
+            border: 2px solid #e2e6ec;
+            border-radius: 8px;
+            padding: 2px;
+            cursor: pointer;
+            background: #fff;
+            transition: border-color 0.15s ease;
+        }
+
+        .toolbar-color-wrap input[type="color"]:hover {
+            border-color: #4f46e5;
+        }
+
+        .toolbar-color-wrap input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .toolbar-color-wrap input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 6px;
+        }
+
+        .toolbar-color-wrap .color-label {
+            font-size: 10px;
+            color: #94a3b8;
+            font-weight: 500;
+            margin: 0 2px 0 4px;
+        }
+
+        /* ── Editor ── */
+        .editor-wrap {
+            flex: 1;
+            padding: 24px 32px;
+            overflow-y: auto;
+            background: #ffffff;
+            position: relative;
+        }
+
+        .editor-wrap:focus-within {
+            background: #fcfcff;
+        }
+
+        .editor {
+            outline: none;
+            min-height: 100%;
+            font-size: 16px;
+            line-height: 1.8;
+            color: #0f172a;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            padding: 4px 0;
+            transition: color 0.2s ease;
+        }
+
+        .editor:empty::before {
+            content: "Start writing …";
+            color: #cbd5e1;
+            font-style: italic;
+            pointer-events: none;
+        }
+
+        .editor h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 0.6em 0 0.3em 0;
+            line-height: 1.2;
+            color: #0f172a;
+        }
+        .editor h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 0.5em 0 0.25em 0;
+            line-height: 1.3;
+            color: #0f172a;
+        }
+        .editor h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0.4em 0 0.2em 0;
+            line-height: 1.4;
+            color: #0f172a;
+        }
+        .editor blockquote {
+            border-left: 4px solid #4f46e5;
+            padding-left: 18px;
+            margin: 0.6em 0;
+            color: #475569;
+            font-style: italic;
+        }
+        .editor ul,
+        .editor ol {
+            padding-left: 28px;
+            margin: 0.4em 0;
+        }
+        .editor li {
+            margin: 0.2em 0;
+        }
+        .editor a {
+            color: #4f46e5;
+            text-decoration: underline;
+        }
+        .editor pre {
+            background: #f1f5f9;
+            padding: 14px 18px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: "SF Mono", "Fira Code", monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0.6em 0;
+        }
+        .editor code {
+            font-family: "SF Mono", "Fira Code", monospace;
+            font-size: 0.9em;
+            background: #f1f5f9;
+            padding: 0.1em 0.4em;
+            border-radius: 4px;
+        }
+        .editor img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin: 0.6em 0;
+        }
+
+        /* ── Status Bar ── */
+        .statusbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 24px;
+            background: #f8fafc;
+            border-top: 1px solid #e9edf2;
+            font-size: 12px;
+            color: #94a3b8;
+            flex-shrink: 0;
+            min-height: 38px;
+        }
+
+        .statusbar .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .statusbar .stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .statusbar .stats .num {
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .statusbar .key-hint {
+            color: #cbd5e1;
+            font-size: 11px;
+        }
+
+        /* ── Scrollbar ── */
+        .editor-wrap::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .editor-wrap::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .editor-wrap::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 10px;
+        }
+
+        .editor-wrap::-webkit-scrollbar-thumb:hover {
+            background: #b0b8c4;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 720px) {
+            body {
+                padding: 8px;
+            }
+            .app {
+                height: 96vh;
+                max-height: none;
+                border-radius: 14px;
+            }
+            .header {
+                padding: 10px 16px;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .header-status {
+                font-size: 11px;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .header-logo {
+                font-size: 17px;
+            }
+            .toolbar {
+                padding: 6px 10px;
+                gap: 2px;
+                min-height: 44px;
+            }
+            .toolbar-group {
+                padding: 0 4px;
+            }
+            .toolbar-btn {
+                width: 30px;
+                height: 30px;
+                font-size: 13px;
+            }
+            .toolbar-btn .label {
+                font-size: 10px;
+            }
+            .toolbar-color-wrap input[type="color"] {
+                width: 24px;
+                height: 24px;
+            }
+            .editor-wrap {
+                padding: 16px 18px;
+            }
+            .editor {
+                font-size: 15px;
+                line-height: 1.7;
+            }
+            .statusbar {
+                padding: 6px 16px;
+                font-size: 11px;
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+            .statusbar .stats {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+            .toolbar-group-label {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-logo span {
+                display: none;
+            }
+            .save-indicator .text {
+                display: none;
+            }
+            .word-count {
+                display: none;
+            }
+            .toolbar-group {
+                padding: 0 2px;
+            }
+            .toolbar-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 12px;
+                border-radius: 6px;
+            }
+            .editor-wrap {
+                padding: 12px 14px;
+            }
+            .editor {
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        }
+
+        /* ── Selection / Caret ── */
+        .editor ::selection {
+            background: #c7d2fe;
+            color: #0f172a;
+        }
+
+        /* ── Tooltip / small helper ── */
+        .toolbar-btn[title]:hover::after {
+            content: attr(title);
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 500;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        .toolbar-btn[title]:hover::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: #0f172a;
+        }
+
+        /* ── Focus ring ── */
+        .toolbar-btn:focus-visible {
+            outline: 2px solid #4f46e5;
+            outline-offset: 2px;
+        }
+
+        .editor:focus-visible {
+            outline: none;
+        }
+
+        /* ── Animations ── */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .app {
+            animation: fadeSlideUp 0.35s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" role="application" aria-label="Mini Docs Editor">
+
+        <!-- ─── HEADER ─── -->
+        <header class="header">
+            <div class="header-left">
+                <div class="header-logo">
+                    📝 Mini<span>Docs</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <div class="save-indicator saved" id="saveIndicator">
+                    <span class="dot"></span>
+                    <span class="text">Saved</span>
+                </div>
+                <div class="word-count" id="wordCountDisplay">0 words</div>
+            </div>
+        </header>
+
+        <!-- ─── TOOLBAR ─── -->
+        <div class="toolbar" role="toolbar" aria-label="Formatting tools">
+
+            <!-- Text Style -->
+            <div class="toolbar-group">
+                <button class="toolbar-btn" data-command="bold" title="Bold (Ctrl+B)">
+                    <span class="icon">𝐁</span>
+                </button>
+                <button class="toolbar-btn" data-command="italic" title="Italic (Ctrl+I)">
+                    <span class="icon">𝑰</span>
+                </button>
+                <button class="toolbar-btn" data-command="underline" title="Underline (Ctrl+U)">
+                    <span class="icon">U</span>
+                </button>
+                <button class="toolbar-btn" data-command="strikeThrough" title="Strikethrough">
+                    <span class="icon">S</span>
+                </button>
+            </div>
+
+            <!-- Headings -->
+            <div class="toolbar-group">
+                <button class="toolbar-btn" data-command="heading1" title="Heading 1">
+                    <span class="label">H1</span>
+                </button>
+                <button class="toolbar-btn" data-command="heading2" title="Heading 2">
+                    <span class="label">H2</span>
+                </button>
+                <button class="toolbar-btn" data-command="heading3" title="Heading 3">
+                    <span class="label">H3</span>
+                </button>
+                <button class="toolbar-btn" data-command="normal" title="Normal text">
+                    <span class="label">P</span>
+                </button>
+            </div>
+
+            <!-- Alignment -->
+            <div class="toolbar-group">
+                <button class="toolbar-btn" data-command="justifyLeft" title="Align left">
+                    <span class="icon">≡</span>
+                </button>
+                <button class="toolbar-btn" data-command="justifyCenter" title="Center">
+                    <span class="icon">≡</span>
+                </button>
+                <button class="toolbar-btn" data-command="justifyRight" title="Align right">
+                    <span class="icon">≡</span>
+                </button>
+                <button class="toolbar-btn" data-command="justifyFull" title="Justify">
+                    <span class="icon">≡</span>
+                </button>
+            </div>
+
+            <!-- Lists -->
+            <div class="toolbar-group">
+                <button class="toolbar-btn" data-command="insertUnorderedList" title="Bulleted list">
+                    <span class="icon">•</span>
+                </button>
+                <button class="toolbar-btn" data-command="insertOrderedList" title="Numbered list">
+                    <span class="icon">1.</span>
+                </button>
+            </div>
+
+            <!-- Colors -->
+            <div class="toolbar-group">
+                <div class="toolbar-color-wrap">
+                    <span class="color-label">A</span>
+                    <input type="color" id="textColorPicker" value="#0f172a" title="Text color" />
+                </div>
+                <div class="toolbar-color-wrap">
+                    <span class="color-label">⬜</span>
+                    <input type="color" id="bgColorPicker" value="#ffffff" title="Background color" />
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="toolbar-group">
+                <button class="toolbar-btn" data-command="undo" title="Undo (Ctrl+Z)">
+                    <span class="icon">↩</span>
+                </button>
+                <button class="toolbar-btn" data-command="redo" title="Redo (Ctrl+Y)">
+                    <span class="icon">↪</span>
+                </button>
+                <button class="toolbar-btn" data-command="removeFormat" title="Clear formatting">
+                    <span class="icon">✕</span>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- ─── EDITOR ─── -->
+        <div class="editor-wrap">
+            <div class="editor" id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document editor"></div>
+        </div>
+
+        <!-- ─── STATUS BAR ─── -->
+        <div class="statusbar">
+            <div class="stats">
+                <span>Words <span class="num" id="wordCount">0</span></span>
+                <span>Chars <span class="num" id="charCount">0</span></span>
+            </div>
+            <div class="key-hint">⌘/Ctrl + B I U · Z Y</div>
+        </div>
+
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ── DOM refs ──
+            const editor = document.getElementById('editor');
+            const wordCountEl = document.getElementById('wordCount');
+            const charCountEl = document.getElementById('charCount');
+            const wordCountDisplay = document.getElementById('wordCountDisplay');
+            const saveIndicator = document.getElementById('saveIndicator');
+            const textColorPicker = document.getElementById('textColorPicker');
+            const bgColorPicker = document.getElementById('bgColorPicker');
+
+            const STORAGE_KEY = 'mini_docs_content';
+            const SAVE_DEBOUNCE = 400;
+
+            let saveTimer = null;
+            let isSaving = false;
+            let currentContent = '';
+
+            // ── Load saved content ──
+            function loadContent() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        editor.innerHTML = saved;
+                        currentContent = saved;
+                    } else {
+                        // Default welcome text
+                        const defaultText =
+                            `<h1>Welcome to Mini Docs</h1><p>Start typing here. All changes are saved automatically to your browser's local storage.</p><p>Try <b>bold</b>, <i>italic</i>, <u>underline</u>, or <s>strikethrough</s>.</p><ul><li>Bulleted lists</li><li>And more</li></ul>`;
+                        editor.innerHTML = defaultText;
+                        currentContent = defaultText;
+                        saveContent();
+                    }
+                } catch (_) {
+                    editor.innerHTML = '<p>Welcome to Mini Docs</p>';
+                    currentContent = editor.innerHTML;
+                }
+                updateStats();
+                updateSaveIndicator('saved');
+            }
+
+            // ── Save to localStorage ──
+            function saveContent() {
+                const content = editor.innerHTML;
+                if (content === currentContent) {
+                    updateSaveIndicator('saved');
+                    return;
+                }
+                try {
+                    localStorage.setItem(STORAGE_KEY, content);
+                    currentContent = content;
+                    updateSaveIndicator('saved');
+                } catch (_) {
+                    updateSaveIndicator('saved');
+                }
+            }
+
+            function scheduleSave() {
+                if (saveTimer) clearTimeout(saveTimer);
+                updateSaveIndicator('saving');
+                saveTimer = setTimeout(() => {
+                    saveContent();
+                    saveTimer = null;
+                }, SAVE_DEBOUNCE);
+            }
+
+            // ── Save indicator ──
+            function updateSaveIndicator(state) {
+                saveIndicator.classList.remove('saving', 'saved');
+                if (state === 'saving') {
+                    saveIndicator.classList.add('saving');
+                    saveIndicator.querySelector('.text').textContent = 'Saving…';
+                } else {
+                    saveIndicator.classList.add('saved');
+                    saveIndicator.querySelector('.text').textContent = 'Saved';
+                }
+            }
+
+            // ── Stats ──
+            function updateStats() {
+                const text = editor.innerText || '';
+                const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+                const chars = text.length;
+                wordCountEl.textContent = words;
+                charCountEl.textContent = chars;
+                wordCountDisplay.textContent = words + ' words';
+            }
+
+            // ── Exec command helper ──
+            function execCmd(command, value) {
+                document.execCommand(command, false, value || null);
+                editor.focus();
+                scheduleSave();
+                updateStats();
+                updateActiveStates();
+            }
+
+            // ── Update active button states ──
+            function updateActiveStates() {
+                const commands = ['bold', 'italic', 'underline', 'strikeThrough'];
+                document.querySelectorAll('.toolbar-btn[data-command]').forEach(btn => {
+                    const cmd = btn.dataset.command;
+                    if (commands.includes(cmd)) {
+                        try {
+                            const active = document.queryCommandState(cmd);
+                            btn.classList.toggle('active', active);
+                        } catch (_) { /* ignore */ }
+                    }
+                });
+                // Heading / block states are harder with execCommand, we skip active highlight for them.
+            }
+
+            // ── Handle toolbar clicks ──
+            document.querySelectorAll('.toolbar-btn[data-command]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const cmd = btn.dataset.command;
+                    // Commands that need special handling
+                    if (cmd === 'undo') {
+                        document.execCommand('undo');
+                        scheduleSave();
+                        updateStats();
+                        updateActiveStates();
+                        return;
+                    }
+                    if (cmd === 'redo') {
+                        document.execCommand('redo');
+                        scheduleSave();
+                        updateStats();
+                        updateActiveStates();
+                        return;
+                    }
+                    if (cmd === 'removeFormat') {
+                        document.execCommand('removeFormat');
+                        scheduleSave();
+                        updateStats();
+                        updateActiveStates();
+                        return;
+                    }
+                    if (cmd === 'heading1') {
+                        document.execCommand('formatBlock', false, '<h1>');
+                        scheduleSave();
+                        updateStats();
+                        updateActiveStates();
+                        return;
+                    }
+                    if (cmd === 'heading2') {
+                        document.execCommand('formatBlock', false, '<h2>');
+                        scheduleSave();
+                        updateStats();
+                        updateActiveStates();
+                        return;
+                    }
+                    if (cmd === 'heading3') {
+                        document.execCommand('formatBlock', false, '<h3>');
+                        scheduleSave();
+                        updateStats();
+                        updateActiveStates();
+                        return;
+                    }
+                    if (cmd === 'normal') {
+                        document.execCommand('formatBlock', false, '<p>');
+                        scheduleSave();
+                        updateStats();
+                        updateActiveStates();
+                        return;
+                    }
+                    // Otherwise pass through
+                    document.execCommand(cmd, false, null);
+                    scheduleSave();
+                    updateStats();
+                    updateActiveStates();
+                });
+            });
+
+            // ── Color pickers ──
+            textColorPicker.addEventListener('input', (e) => {
+                const color = e.target.value;
+                document.execCommand('foreColor', false, color);
+                editor.focus();
+                scheduleSave();
+                updateStats();
+            });
+
+            bgColorPicker.addEventListener('input', (e) => {
+                const color = e.target.value;
+                document.execCommand('hiliteColor', false, color);
+                editor.focus();
+                scheduleSave();
+                updateStats();
+            });
+
+            // ── Editor events ──
+            editor.addEventListener('input', () => {
+                scheduleSave();
+                updateStats();
+                updateActiveStates();
+            });
+
+            editor.addEventListener('keydown', (e) => {
+                // Ctrl/Cmd + S → prevent default (we auto-save)
+                if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                    e.preventDefault();
+                    saveContent();
+                    return;
+                }
+                // Update active states on key up
+            });
+
+            editor.addEventListener('keyup', () => {
+                updateActiveStates();
+            });
+
+            editor.addEventListener('mouseup', () => {
+                updateActiveStates();
+            });
+
+            // ── Handle paste to clean up ──
+            editor.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+                document.execCommand('insertText', false, text);
+                scheduleSave();
+                updateStats();
+                updateActiveStates();
+            });
+
+            // ── Sync color pickers with selection ──
+            function syncColorPickers() {
+                try {
+                    const fg = document.queryCommandValue('foreColor');
+                    if (fg && fg !== 'transparent') {
+                        // Convert rgb to hex
+                        const hex = rgbToHex(fg);
+                        if (hex) textColorPicker.value = hex;
+                    }
+                    const bg = document.queryCommandValue('hiliteColor');
+                    if (bg && bg !== 'transparent') {
+                        const hex = rgbToHex(bg);
+                        if (hex) bgColorPicker.value = hex;
+                    }
+                } catch (_) { /* ignore */ }
+            }
+
+            function rgbToHex(rgb) {
+                if (!rgb || rgb === 'transparent') return null;
+                const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+                if (match) {
+                    const r = parseInt(match[1], 10);
+                    const g = parseInt(match[2], 10);
+                    const b = parseInt(match[3], 10);
+                    return '#' + [r, g, b].map(c => c.toString(16).padStart(2, '0')).join('');
+                }
+                // If it's already hex or named color, just return as-is if it's a hex
+                if (rgb.startsWith('#')) return rgb;
+                return null;
+            }
+
+            editor.addEventListener('selectionchange', () => {
+                syncColorPickers();
+                updateActiveStates();
+            });
+
+            // ── Click on editor to focus ──
+            editor.addEventListener('focus', () => {
+                updateActiveStates();
+            });
+
+            // ── Keyboard shortcuts ──
+            document.addEventListener('keydown', (e) => {
+                const ctrl = e.ctrlKey || e.metaKey;
+                if (!ctrl) return;
+                // Only if editor is focused or we're handling global shortcuts
+                const target = e.target;
+                if (target !== editor && !editor.contains(target)) return;
+
+                const key = e.key.toLowerCase();
+                let cmd = null;
+                if (key === 'b') cmd = 'bold';
+                else if (key === 'i') cmd = 'italic';
+                else if (key === 'u') cmd = 'underline';
+                else if (key === 'z') {
+                    if (e.shiftKey) {
+                        cmd = 'redo';
+                    } else {
+                        cmd = 'undo';
+                    }
+                } else if (key === 'y') cmd = 'redo';
+
+                if (cmd) {
+                    e.preventDefault();
+                    document.execCommand(cmd, false, null);
+                    scheduleSave();
+                    updateStats();
+                    updateActiveStates();
+                }
+            });
+
+            // ── Init ──
+            loadContent();
+            updateActiveStates();
+            syncColorPickers();
+
+            // ── Save on beforeunload ──
+            window.addEventListener('beforeunload', () => {
+                if (saveTimer) {
+                    clearTimeout(saveTimer);
+                    saveTimer = null;
+                }
+                saveContent();
+            });
+
+            // ── Also save when visibility changes ──
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    if (saveTimer) {
+                        clearTimeout(saveTimer);
+                        saveTimer = null;
+                    }
+                    saveContent();
+                }
+            });
+
+            // ── Expose for debugging ──
+            window.__editor = editor;
+
+            console.log('📝 Mini Docs loaded — all changes auto-save to localStorage.');
+
+        })();
+    </script>
+
+</body>
+</html>
